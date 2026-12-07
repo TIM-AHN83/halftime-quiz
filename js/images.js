@@ -1,0 +1,21 @@
+// 진행자 그림 경로 (artifact.html 만들 때는 data URI로 바뀐다)
+window.HTQ_IMG = {
+  bust_dad_happy: 'img/bust_dad_happy.webp',
+  bust_dad_oops: 'img/bust_dad_oops.webp',
+  bust_dad_talk: 'img/bust_dad_talk.webp',
+  bust_dad_think: 'img/bust_dad_think.webp',
+  bust_kid_happy: 'img/bust_kid_happy.webp',
+  bust_kid_oops: 'img/bust_kid_oops.webp',
+  bust_kid_talk: 'img/bust_kid_talk.webp',
+  bust_kid_think: 'img/bust_kid_think.webp',
+  bust_scout_happy: 'img/bust_scout_happy.webp',
+  bust_scout_oops: 'img/bust_scout_oops.webp',
+  bust_scout_talk: 'img/bust_scout_talk.webp',
+  bust_scout_think: 'img/bust_scout_think.webp',
+  full_dad_happy: 'img/full_dad_happy.webp',
+  full_dad_talk: 'img/full_dad_talk.webp',
+  full_kid_happy: 'img/full_kid_happy.webp',
+  full_kid_talk: 'img/full_kid_talk.webp',
+  full_scout_happy: 'img/full_scout_happy.webp',
+  full_scout_talk: 'img/full_scout_talk.webp',
+};
