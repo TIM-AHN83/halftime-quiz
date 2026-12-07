@@ -288,7 +288,12 @@
   function startGame() {
     const used = new Set();
     const lens = LENS[S.len];
-    const rounds = ROUNDS.map((def, i) => ({ def, items: buildItems(def, lens[i], used) })).filter((r) => r.items.length);
+    // 차례대로: 라운드마다 문제 수를 인원수의 배수로 맞춰서 모두 똑같은 수만큼 풀게 한다 (2026-12-07 점수 차이 수정)
+    const n = S.players.length, turnMode = S.mode === 'turn' && n > 1;
+    const want = (k) => (!k ? 0 : turnMode ? n * Math.max(1, S.len === 'l' ? Math.ceil(k / n) : Math.round(k / n)) : k);
+    const rounds = ROUNDS.map((def, i) => ({ def, items: buildItems(def, want(lens[i]), used) }))
+      .map((r) => (turnMode ? { def: r.def, items: r.items.slice(0, Math.floor(r.items.length / n) * n) } : r))
+      .filter((r) => r.items.length);
     G = { rounds, ri: 0, qi: 0, turn: 0, scores: S.players.map(() => 0), total: rounds.reduce((a, r) => a + r.items.length, 0), n: 0, locked: false, timer: null };
     $('#bug-qt').textContent = G.total;
     document.body.classList.toggle('mode-all', S.mode === 'all');
@@ -340,7 +345,7 @@
     $('#bug-qn').textContent = G.n;
     const turnMode = S.mode === 'turn' && S.players.length > 1;
     if (S.mode === 'turn') {
-      G.cur = G.turn % S.players.length; G.turn++;
+      G.cur = (G.qi + G.ri) % S.players.length; G.turn++; // 라운드마다 먼저 푸는 사람을 바꾼다
       $('#turn').hidden = false; $('#turn-name').textContent = nameOf(G.cur); $('#turn-dot').style.background = COLORS[G.cur];
       $('#turn').style.animation = 'none'; void $('#turn').offsetWidth; $('#turn').style.animation = '';
     } else { $('#turn').hidden = true; }
@@ -581,7 +586,7 @@
     }
     const l = path[path.length - 1]; return [l[1], l[2]];
   }
-  window.HTQ_DEBUG = { endScene() { if (SCN.resolve) { const r = SCN.resolve; SCN.resolve = null; if (SCN.raf) cancelAnimationFrame(SCN.raf); SCN.raf = 0; r(); } }, scene(id, t, freeze) { const sc = SCENES.find((x) => x.id === id); $('#scene-wrap').hidden = false; $('#stage').classList.add('has-scene'); setHost('scout', 'think', '비디오 판독'); $('#q-text').textContent = sc.title; renderAnswers(sceneItem(sc)); playScene(sc, false, { t, freeze }); } };
+  window.HTQ_DEBUG = { plan() { return G && { rounds: G.rounds.map((r) => r.items.length), total: G.total }; }, endScene() { if (SCN.resolve) { const r = SCN.resolve; SCN.resolve = null; if (SCN.raf) cancelAnimationFrame(SCN.raf); SCN.raf = 0; r(); } }, scene(id, t, freeze) { const sc = SCENES.find((x) => x.id === id); $('#scene-wrap').hidden = false; $('#stage').classList.add('has-scene'); setHost('scout', 'think', '비디오 판독'); $('#q-text').textContent = sc.title; renderAnswers(sceneItem(sc)); playScene(sc, false, { t, freeze }); } };
   function playScene(sc, replay = false, dbg = null) {
     stopScene();
     const token = SCN.token, cv = SCN.cv, ctx = cv.getContext('2d');
