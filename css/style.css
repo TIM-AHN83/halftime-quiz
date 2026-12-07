@@ -301,3 +301,10 @@ body.mode-all .ans{min-height:56px}
 .count small{font:700 16px/1 var(--body);color:var(--chalk);letter-spacing:.04em}
 @keyframes cpop{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
 .timer.off{opacity:.3}
+.timer.idle{visibility:hidden}
+#host-img:not([src]),#host-img[src=""]{visibility:hidden}
+.kick{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding-left:4px;animation:up .4s ease-out}
+.kick[hidden]{display:none}
+.kick-en{font:italic 800 clamp(64px,22vw,110px)/.84 var(--num);text-transform:uppercase;color:var(--chalk);text-shadow:0 6px 26px rgba(0,0,0,.5)}
+.kick-en b{color:var(--sun);font-weight:800}
+.kick-sub{align-self:flex-start;font:700 14px/1 var(--body);letter-spacing:.06em;padding:8px 10px;background:rgba(11,20,40,.7);border:1px solid var(--line)}

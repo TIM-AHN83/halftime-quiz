@@ -293,9 +293,13 @@
     $('#bug-qt').textContent = G.total;
     document.body.classList.toggle('mode-all', S.mode === 'all');
     show('scr-play'); clearPlay();
+    // 첫 문제 전 화면: 빈 칸 대신 진행자 인사와 오늘 선수 소개
+    G.cur = -1; renderMini(); setHost('dad', 'happy', '진행');
+    $('#kick-sub').textContent = `${rounds.length}라운드 · ${G.total}문제 · ${S.players.length}명`; $('#kick').hidden = false;
+    typeText(S.players.length > 1 ? `자, 하프타임 퀴즈 시작합니다! 오늘 선수는 ${S.players.map((_, i) => nameOf(i)).join(', ')}!` : '자, 하프타임 퀴즈 시작합니다! 오늘도 화이팅!');
     crowd(true);
     rounds.forEach((r) => r.items.forEach((it) => loadBuf(VOICE['q_' + it.id]))); // 이번 판 목소리 미리 받기
-    sayFor('kickoff', 2600).then(() => { if (G && G.rounds === rounds) roundIntro(); });
+    Promise.all([sayFor('kickoff', 2600), sleep(2000)]).then(() => { if (G && G.rounds === rounds) roundIntro(); });
   }
   function renderMini(bump = -1) {
     if (!G) return;
@@ -304,6 +308,7 @@
   function clearPlay() {
     $('#answers').innerHTML = ''; $('#reveal').hidden = true; $('#all-ctrl').hidden = true; $('#q-text').textContent = '';
     $('#scene-wrap').hidden = true; $('#stage').classList.remove('has-scene'); stopTimer(); stopScene();
+    $('#timer').classList.add('idle'); $('#kick').hidden = true;
     $('#count').hidden = true; if (G) G.counting = false;
   }
   function setHost(who, pose, tag) {
@@ -418,7 +423,7 @@
     stopTimer();
     const bar = $('#timer-bar'), num = $('#timer-num'), wrap = $('#timer');
     const t0 = performance.now(), T = sec * 1000; let lastS = sec;
-    wrap.classList.remove('low', 'off'); num.textContent = sec; bar.style.transform = 'scaleX(1)';
+    wrap.classList.remove('low', 'off', 'idle'); num.textContent = sec; bar.style.transform = 'scaleX(1)';
     G.tStart = t0; G.tLen = T;
     const step = () => {
       const left = Math.max(0, T - (performance.now() - t0)), s = Math.ceil(left / 1000);
