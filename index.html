@@ -6,6 +6,15 @@
 <title>하프타임 축구 퀴즈</title>
 <meta name="description" content="축구 좋아하는 아이들이 함께 푸는 축구 퀴즈 게임. 규칙·월드컵·선수·기술 문제와 비디오 판독 퀴즈. 하프타임 상담소 @halftime.footballtalk">
 <meta name="theme-color" content="#0b1428">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="하프타임 상담소">
+<meta property="og:title" content="하프타임 축구 퀴즈">
+<meta property="og:description" content="휴대폰 하나로 2~6명이 함께 푸는 무료 축구 퀴즈. 규칙·월드컵·선수·기술·비디오 판독">
+<meta property="og:url" content="https://tim-ahn83.github.io/halftime-quiz/">
+<meta property="og:image" content="https://tim-ahn83.github.io/halftime-quiz/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -157,6 +166,7 @@
       <button class="btn btn-primary" id="btn-open" type="button"><span>정답 공개</span></button>
     </div>
   </div>
+  <div class="tcall" id="tcall" hidden><span id="tc-shirt"></span><b id="tc-name"></b><small>차례예요!</small></div>
   <div class="count" id="count" hidden><b id="count-n">3</b><small>외치지 말고, 손으로!</small></div>
 </section>
 
@@ -166,6 +176,7 @@
     <span class="rc-no" id="rc-no">ROUND 1</span>
     <b class="rc-title" id="rc-title">몸풀기 OX</b>
     <span class="rc-sub" id="rc-sub">O인지 X인지 맞혀요</span>
+    <span class="rc-first" id="rc-first" hidden></span>
     <img id="rc-host" alt="" class="rc-host">
   </div>
 </div>

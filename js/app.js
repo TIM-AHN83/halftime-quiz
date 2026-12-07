@@ -313,7 +313,7 @@
   function clearPlay() {
     $('#answers').innerHTML = ''; $('#reveal').hidden = true; $('#all-ctrl').hidden = true; $('#q-text').textContent = '';
     $('#scene-wrap').hidden = true; $('#stage').classList.remove('has-scene'); stopTimer(); stopScene();
-    $('#timer').classList.add('idle'); $('#kick').hidden = true;
+    $('#timer').classList.add('idle'); $('#kick').hidden = true; $('#tcall').hidden = true;
     $('#count').hidden = true; if (G) G.counting = false;
   }
   function setHost(who, pose, tag) {
@@ -327,6 +327,8 @@
     $('#rc-no').textContent = `ROUND ${G.ri + 1}${r.def.double ? ' · ×2' : ''}`;
     $('#rc-title').textContent = r.def.title; $('#rc-sub').textContent = r.def.sub;
     $('#rc-host').src = IMG[`bust_${r.def.host}_happy`] || '';
+    const tm = S.mode === 'turn' && S.players.length > 1;
+    $('#rc-first').hidden = !tm; if (tm) $('#rc-first').innerHTML = `첫 차례 ${jersey(0, 'jersey rc-jersey')} <b>${nameOf(0)}</b>`;
     const rc = $('#roundcard'); rc.hidden = false;
     sfx.swoosh(); setTimeout(() => sfx.whistle(), 350);
     const t0 = Date.now(), g0 = G;
@@ -345,7 +347,7 @@
     $('#bug-qn').textContent = G.n;
     const turnMode = S.mode === 'turn' && S.players.length > 1;
     if (S.mode === 'turn') {
-      G.cur = (G.qi + G.ri) % S.players.length; G.turn++; // 라운드마다 먼저 푸는 사람을 바꾼다
+      G.cur = G.qi % S.players.length; G.turn++; // 매 라운드 1번 선수부터 같은 순서 (사장님 결정 2026-12-07)
       $('#turn').hidden = false; $('#turn-name').textContent = nameOf(G.cur); $('#turn-dot').style.background = COLORS[G.cur];
       $('#turn').style.animation = 'none'; void $('#turn').offsetWidth; $('#turn').style.animation = '';
     } else { $('#turn').hidden = true; }
@@ -353,6 +355,14 @@
     renderMini();
     G.vh = voiceHost(item);
     setHost(G.vh, item.kind === 'scene' ? 'think' : 'talk', item.kind === 'scene' ? '비디오 판독' : CAT[item.c]);
+    if (turnMode) { // 문제마다 누구 차례인지 크게 보여 주고 불러 준다
+      const g0 = G, tc = $('#tcall');
+      $('#tc-shirt').innerHTML = jersey(G.cur, 'jersey tc-jersey'); $('#tc-name').textContent = nameOf(G.cur);
+      tc.hidden = false; typeText(`${nameOf(G.cur)} 차례예요!`);
+      await Promise.all([sayFor(`turn${G.cur + 1}_${G.vh}`, 2200), sleep(1300)]);
+      tc.hidden = true;
+      if (G !== g0 || G.item !== item) return;
+    }
     let spoken = item.text + (item.kind === 'ox' ? ' 오일까요, 엑스일까요?' : '');
     if (r.def.double && G.qi === 0) spoken = '결승전 첫 문제! ' + spoken;
     if (item.kind === 'scene') {

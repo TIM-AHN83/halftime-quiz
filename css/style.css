@@ -308,3 +308,13 @@ body.mode-all .ans{min-height:56px}
 .kick-en{font:italic 800 clamp(64px,22vw,110px)/.84 var(--num);text-transform:uppercase;color:var(--chalk);text-shadow:0 6px 26px rgba(0,0,0,.5)}
 .kick-en b{color:var(--sun);font-weight:800}
 .kick-sub{align-self:flex-start;font:700 14px/1 var(--body);letter-spacing:.06em;padding:8px 10px;background:rgba(11,20,40,.7);border:1px solid var(--line)}
+/* 차례 부르기 */
+.tcall{position:fixed;inset:0;z-index:45;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(11,20,40,.9);animation:fade .2s}
+.tcall[hidden]{display:none}
+.tc-jersey{width:120px;height:120px;font-size:72px;animation:cpop .6s ease-out}
+.tcall b{font:400 clamp(36px,11vw,52px)/1.1 var(--display);color:var(--chalk);text-align:center;padding:0 16px}
+.tcall small{font:700 18px/1 var(--body);color:var(--sun);letter-spacing:.06em}
+.rc-first{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--mist);padding-right:32%}
+.rc-first[hidden]{display:none}
+.rc-first b{color:var(--chalk);font-size:16px}
+.rc-jersey{width:28px;height:28px;font-size:16px}
