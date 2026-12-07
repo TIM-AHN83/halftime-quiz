@@ -250,3 +250,54 @@ body.playing #stadium .lamp{opacity:.14}
 .answers.three{grid-template-columns:1fr}
 .answers.three .ans{min-height:54px}
 .rank .nm{text-align:left}
+
+/* 게임 방법 (2026-12-07 다시 짬: 화면을 꽉 채우고 버튼은 아래) */
+#scr-how .how-sheet{margin:0 auto;height:100%;gap:10px}
+.how-host{display:flex;align-items:flex-end;gap:10px}
+.how-host img{width:78px;height:78px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.how-bubble{margin:0 0 8px;position:relative;background:var(--chalk);color:var(--ink);padding:10px 12px;font:700 15px/1.45 var(--body);
+  clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.how-bubble .who{display:block;font:700 11px/1 var(--body);letter-spacing:.08em;color:#4a5878;margin-bottom:5px}
+.how-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.how-steps li{display:flex;gap:12px;align-items:flex-start;background:rgba(22,38,74,.88);border:1px solid var(--line);padding:8px 10px 8px 8px;
+  clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.how-steps .no{flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--sun);color:var(--ink);font:800 20px/1 var(--num)}
+.how-steps b{display:block;font:400 18px/1.2 var(--display);letter-spacing:.03em;color:var(--sun);margin-bottom:3px}
+.how-steps p{margin:0;font-size:14px;line-height:1.5;color:var(--chalk)}
+.how-steps p+p{margin-top:5px}
+.how-steps em{font-style:normal;font-weight:700;background:var(--navy-2);padding:1px 6px;margin-right:6px}
+.how-steps q{quotes:none;color:var(--sun);font-weight:700}
+.hands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hand{display:grid;justify-items:center;gap:2px;padding:7px 4px;background:rgba(11,20,40,.6);border:1px dashed var(--line);text-align:center;color:var(--good)}
+.hand.x{color:var(--threat)}
+.hand svg{width:28px;height:28px}
+.hand.n span{height:28px;display:grid;place-items:center;font:800 26px/1 var(--num);color:var(--sun)}
+.hand b{font:700 13px/1.2 var(--body);color:var(--chalk)}
+.hand small{font-size:11px;line-height:1.3;color:var(--mist)}
+#btn-how-ok{margin-top:auto;flex:none}
+
+/* 다 같이: 각자 고른 답 지정 */
+.all-ctrl{gap:8px}
+.pick-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pick-head b{font:700 14px/1 var(--body)}
+.pick-head small{font-size:11px;color:var(--mist)}
+.pick-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pchip{flex:none;display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 6px 4px 8px;background:var(--navy);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--chalk)}
+.pchip i{width:12px;height:12px;display:block}
+.pchip b{min-width:26px;height:26px;display:grid;place-items:center;background:rgba(244,246,251,.12);font:800 16px/1 var(--num);color:var(--mist)}
+.pchip.set b{background:var(--sun);color:var(--ink)}
+.pchip.on{border-color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+.all-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.all-btns .btn{min-height:56px}
+.all-btns .btn-primary span{font-size:21px}
+.ans .pk{position:absolute;right:6px;bottom:5px;display:flex;gap:3px}
+.ans .pk i{width:12px;height:12px;display:block;border:1px solid rgba(11,20,40,.6)}
+body.mode-all .answers.ox .ans{min-height:84px}
+body.mode-all .ans{min-height:56px}
+.count{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(11,20,40,.72)}
+.count[hidden]{display:none}
+.count b{font:italic 800 160px/1 var(--num);color:var(--sun);text-shadow:0 8px 30px rgba(0,0,0,.5);animation:cpop .7s ease-out}
+.count b.go{font-family:var(--display);font-style:normal;font-weight:400;font-size:96px;color:var(--chalk)}
+.count small{font:700 16px/1 var(--body);color:var(--chalk);letter-spacing:.04em}
+@keyframes cpop{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
+.timer.off{opacity:.3}

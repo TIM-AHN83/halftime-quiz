@@ -40,15 +40,23 @@
 
 <!-- 게임 방법 -->
 <section class="screen" id="scr-how" aria-labelledby="t-how">
-  <div class="sheet">
-    <h2 id="t-how" class="h2">게임 방법</h2>
-    <ol class="how">
-      <li><b>선수 등록</b> 2~6명, 별명만 적어요. 이름은 이 휴대폰에만 남고 어디에도 보내지 않아요.</li>
-      <li><b>진행 방식 고르기</b><br><em>차례대로</em> 한 명씩 돌아가며 자기 문제를 직접 눌러요.<br><em>다 같이</em> 부모님이 사회자! 모두 번호를 외치고, 사회자가 맞힌 사람을 눌러 줘요.</li>
-      <li><b>여섯 라운드</b> 몸풀기 OX → 축구 상식 → 비디오 판독 → 월드컵·선수 → 스피드 퀴즈 → 결승전(점수 2배).</li>
-      <li><b>점수</b> 정답 100점, 스피드 퀴즈는 빨리 맞힐수록 보너스, 결승전은 2배!</li>
-      <li><b>새 문제</b> 한 번 푼 문제는 이 휴대폰에서 다시 잘 안 나와요.</li>
+  <div class="sheet how-sheet">
+    <div class="sheet-head"><button class="icon-btn small" id="btn-how-back" type="button" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><h2 id="t-how" class="h2">게임 방법</h2></div>
+    <div class="how-host">
+      <img data-img="bust_scout_talk" alt="">
+      <p class="how-bubble"><span class="who">스카우터</span>진행은 우리 셋이 맡을게요. 이것만 알면 바로 시작!</p>
+    </div>
+    <ol class="how-steps">
+      <li><span class="no">1</span><div><b>선수 등록</b><p>2~6명, 별명만 적어요. 이 휴대폰에만 남아요.</p></div></li>
+      <li><span class="no">2</span><div><b>진행 방식</b><p><em>차례대로</em>한 명씩 돌아가며 자기 문제를 직접 눌러요.</p><p><em>다 같이</em>모두 같은 문제! <q>3·2·1 답!</q>에 손으로 동시에 답하면, 사회자가 각자 고른 답을 눌러 줘요.</p></div></li>
+      <li><span class="no">3</span><div><b>여섯 라운드</b><p>OX → 축구 상식 → 비디오 판독 → 월드컵·선수 → 스피드 → 결승전</p></div></li>
+      <li><span class="no">4</span><div><b>점수</b><p>정답 100점 · 스피드는 빠를수록 보너스 · 결승전은 2배</p></div></li>
     </ol>
+    <div class="hands" aria-label="다 같이 모드 손동작">
+      <div class="hand"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="8"/></svg><b>O</b><small>팔로 동그라미</small></div>
+      <div class="hand x"><svg viewBox="0 0 60 60"><path d="M14 14 46 46M46 14 14 46" stroke="currentColor" stroke-width="8"/></svg><b>X</b><small>팔 엇갈리기</small></div>
+      <div class="hand n"><span>1~4</span><b>번호</b><small>손가락 펴기</small></div>
+    </div>
     <button class="btn btn-primary" id="btn-how-ok" type="button"><span>알겠어요</span></button>
   </div>
 </section>
@@ -77,7 +85,7 @@
       <div class="field-label">진행 방식</div>
       <div class="seg" role="radiogroup" aria-label="진행 방식" id="seg-mode">
         <button type="button" role="radio" data-v="turn"><b>차례대로</b><small>한 명씩 직접 누르기</small></button>
-        <button type="button" role="radio" data-v="all"><b>다 같이</b><small>부모님이 사회자</small></button>
+        <button type="button" role="radio" data-v="all"><b>다 같이</b><small>손으로 동시에 답하기</small></button>
       </div>
     </div>
 
@@ -134,15 +142,21 @@
     <div class="reveal-head"><span class="verdict" id="verdict"></span><span class="pts" id="pts"></span></div>
     <p class="explain"><b>스카우터 해설</b><span id="explain"></span></p>
     <div class="who-right" id="who-right" hidden>
-      <div class="field-label">맞힌 사람을 눌러 주세요</div>
+      <div class="field-label">맞힌 사람 <small>잘못 눌렀으면 이름을 눌러 고쳐요</small></div>
       <div class="chips" id="chips"></div>
     </div>
     <button class="btn btn-primary" id="btn-next" type="button"><span>다음 문제</span></button>
   </div>
 
   <div class="all-ctrl" id="all-ctrl" hidden>
-    <button class="btn btn-primary" id="btn-open" type="button"><span>정답 공개</span><small>모두 번호를 외쳤나요?</small></button>
+    <div class="pick-head"><b>누가 뭘 골랐나요?</b><small>이름을 누르고 → 위에서 답을 눌러요</small></div>
+    <div class="pick-row" id="pick-row"></div>
+    <div class="all-btns">
+      <button class="btn" id="btn-count" type="button"><span>3·2·1 답!</span><small>손으로 동시에</small></button>
+      <button class="btn btn-primary" id="btn-open" type="button"><span>정답 공개</span></button>
+    </div>
   </div>
+  <div class="count" id="count" hidden><b id="count-n">3</b><small>외치지 말고, 손으로!</small></div>
 </section>
 
 <!-- 라운드 카드 -->

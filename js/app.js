@@ -211,7 +211,7 @@
   // ---------------------------------------------------------------- 첫 화면 · 방법
   $('#btn-start').onclick = () => { au(); sfx.tap(); renderSetup(); show('scr-setup'); };
   $('#btn-how').onclick = () => { au(); sfx.tap(); show('scr-how'); };
-  $('#btn-how-ok').onclick = () => { sfx.tap(); show('scr-title'); };
+  $('#btn-how-ok').onclick = $('#btn-how-back').onclick = () => { sfx.tap(); show('scr-title'); };
   $('#btn-setup-back').onclick = () => { sfx.tap(); show('scr-title'); };
 
   // ---------------------------------------------------------------- 선수 등록
@@ -291,6 +291,7 @@
     const rounds = ROUNDS.map((def, i) => ({ def, items: buildItems(def, lens[i], used) })).filter((r) => r.items.length);
     G = { rounds, ri: 0, qi: 0, turn: 0, scores: S.players.map(() => 0), total: rounds.reduce((a, r) => a + r.items.length, 0), n: 0, locked: false, timer: null };
     $('#bug-qt').textContent = G.total;
+    document.body.classList.toggle('mode-all', S.mode === 'all');
     show('scr-play'); clearPlay();
     crowd(true);
     rounds.forEach((r) => r.items.forEach((it) => loadBuf(VOICE['q_' + it.id]))); // 이번 판 목소리 미리 받기
@@ -303,6 +304,7 @@
   function clearPlay() {
     $('#answers').innerHTML = ''; $('#reveal').hidden = true; $('#all-ctrl').hidden = true; $('#q-text').textContent = '';
     $('#scene-wrap').hidden = true; $('#stage').classList.remove('has-scene'); stopTimer(); stopScene();
+    $('#count').hidden = true; if (G) G.counting = false;
   }
   function setHost(who, pose, tag) {
     const im = $('#host-img'), key = `bust_${who}_${pose}`;
@@ -355,7 +357,7 @@
       typeText(item.text); say(r.def.double && G.qi === 0 ? ['final1', 'q_' + item.id] : ['q_' + item.id], spoken);
     }
     renderAnswers(item);
-    if (S.mode === 'all') $('#all-ctrl').hidden = false;
+    if (S.mode === 'all') { G.picks = S.players.map(() => -1); G.pcur = 0; G.counted = false; renderPicks(); $('#all-ctrl').hidden = false; }
     startTimer(r.def.time);
   }
   let typeTimer = 0;
@@ -372,19 +374,51 @@
   function renderAnswers(item) {
     const box = $('#answers'); box.className = 'answers' + (item.kind === 'ox' ? ' ox' : '') + (item.opts.length === 3 ? ' three' : '');
     box.innerHTML = item.opts.map((o, i) => item.kind === 'ox'
-      ? `<button class="ans" type="button" data-i="${i}" style="animation-delay:${i * 60}ms;color:${o.t === 'O' ? 'var(--good)' : 'var(--threat)'}">${OX_SVG[o.t]}<span style="color:var(--chalk)">${o.t === 'O' ? '맞아요' : '아니에요'}</span></button>`
-      : `<button class="ans" type="button" data-i="${i}" style="animation-delay:${i * 60}ms"><span class="n">${i + 1}</span><span>${o.t}</span></button>`).join('');
+      ? `<button class="ans" type="button" data-i="${i}" style="animation-delay:${i * 60}ms;color:${o.t === 'O' ? 'var(--good)' : 'var(--threat)'}">${OX_SVG[o.t]}<span style="color:var(--chalk)">${o.t === 'O' ? '맞아요' : '아니에요'}</span><span class="pk"></span></button>`
+      : `<button class="ans" type="button" data-i="${i}" style="animation-delay:${i * 60}ms"><span class="n">${i + 1}</span><span>${o.t}</span><span class="pk"></span></button>`).join('');
     box.querySelectorAll('.ans').forEach((b) => {
-      b.onclick = () => { if (S.mode === 'turn') choose(+b.dataset.i); else { sfx.tap(); b.classList.toggle('dim', false); } };
-      if (S.mode === 'all') b.tabIndex = -1;
+      b.onclick = () => { if (S.mode === 'turn') choose(+b.dataset.i); else assignPick(+b.dataset.i); };
     });
   }
+  // ---------------------------------------------------------------- 다 같이: 각자 고른 답을 사회자가 지정
+  const pickLabel = (k) => (G.item.kind === 'ox' ? G.item.opts[k].t : String(k + 1));
+  function renderPicks() {
+    const row = $('#pick-row');
+    row.innerHTML = S.players.map((_, i) => `<button class="pchip${i === G.pcur ? ' on' : ''}${G.picks[i] >= 0 ? ' set' : ''}" type="button" data-i="${i}"><i style="background:${COLORS[i]}"></i>${nameOf(i)}<b>${G.picks[i] >= 0 ? pickLabel(G.picks[i]) : '?'}</b></button>`).join('');
+    row.querySelectorAll('.pchip').forEach((c) => { c.onclick = () => { if (G.locked) return; G.pcur = +c.dataset.i; sfx.tap(); renderPicks(); }; });
+    const on = row.querySelector('.pchip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    $('#answers').querySelectorAll('.ans').forEach((b) => {
+      const k = +b.dataset.i;
+      b.querySelector('.pk').innerHTML = S.players.map((_, i) => (G.picks[i] === k ? `<i style="background:${COLORS[i]}"></i>` : '')).join('');
+    });
+  }
+  function assignPick(k) {
+    if (!G || G.locked || S.mode !== 'all' || !G.picks) return;
+    G.picks[G.pcur] = k; sfx.tap();
+    const n = S.players.length;
+    for (let s = 1; s <= n; s++) { const j = (G.pcur + s) % n; if (G.picks[j] < 0) { G.pcur = j; break; } }
+    renderPicks();
+  }
+  async function handsCountdown() {
+    if (!G || G.locked || G.counting) return;
+    G.counting = true; G.counted = true; stopTimer(); stopVoice(); $('#timer').classList.add('off');
+    const box = $('#count'), n = $('#count-n'), g0 = G;
+    box.hidden = false;
+    for (const t of ['3', '2', '1', '답!']) {
+      if (G !== g0) break;
+      n.textContent = t; n.className = t === '답!' ? 'go' : ''; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+      if (t === '답!') { tone(1568, 0.25, { type: 'square', vol: 0.08 }); tone(2093, 0.3, { type: 'triangle', vol: 0.08, at: 0.05 }); } else tone(880, 0.12, { type: 'square', vol: 0.07 });
+      await sleep(t === '답!' ? 900 : 750);
+    }
+    box.hidden = true; if (G) G.counting = false;
+  }
+  $('#btn-count').onclick = () => handsCountdown();
   // 타이머
   function startTimer(sec) {
     stopTimer();
     const bar = $('#timer-bar'), num = $('#timer-num'), wrap = $('#timer');
     const t0 = performance.now(), T = sec * 1000; let lastS = sec;
-    wrap.classList.remove('low'); num.textContent = sec; bar.style.transform = 'scaleX(1)';
+    wrap.classList.remove('low', 'off'); num.textContent = sec; bar.style.transform = 'scaleX(1)';
     G.tStart = t0; G.tLen = T;
     const step = () => {
       const left = Math.max(0, T - (performance.now() - t0)), s = Math.ceil(left / 1000);
@@ -396,7 +430,7 @@
     G.timer = requestAnimationFrame(step);
   }
   function stopTimer() { if (G && G.timer) { cancelAnimationFrame(G.timer); G.timer = null; } }
-  function timeUp() { if (G.locked) return; if (S.mode === 'turn') choose(-1); else openAnswer(); }
+  function timeUp() { if (G.locked) return; if (S.mode === 'turn') choose(-1); else if (!G.counted) handsCountdown(); }
   $('#btn-open').onclick = () => { if (!G.locked) { sfx.drum(); setTimeout(openAnswer, 520); G.locked = true; stopTimer(); } };
 
   function scoreFor(def, leftRatio) {
@@ -434,7 +468,8 @@
     const def = G.rounds[G.ri].def;
     paintAnswers(-2);
     setHost(G.vh, 'happy');
-    const v = $('#verdict'); v.textContent = '정답 공개!'; v.className = 'verdict ok';
+    const nOk = S.players.filter((_, i) => G.picks && G.picks[i] >= 0 && G.item.opts[G.picks[i]].ok).length;
+    const v = $('#verdict'); v.textContent = nOk ? `정답 공개! ${nOk}명 정답` : '정답 공개!'; v.className = 'verdict ok';
     $('#pts').textContent = `+${scoreFor(def, def.speed ? 0.5 : 0)}점`;
     sfx.right(); say(ansKey(), '정답은 ' + correctLabel() + '!');
     showReveal(true);
@@ -452,8 +487,8 @@
     $('#explain').textContent = G.item.ex;
     const wr = $('#who-right');
     if (all) {
-      wr.hidden = false; G.marks = S.players.map(() => false);
-      $('#chips').innerHTML = S.players.map((_, i) => `<button class="chip" type="button" aria-pressed="false" data-i="${i}"><i style="background:${COLORS[i]}"></i>${nameOf(i)}</button>`).join('');
+      wr.hidden = false; G.marks = S.players.map((_, i) => !!(G.picks && G.picks[i] >= 0 && G.item.opts[G.picks[i]].ok));
+      $('#chips').innerHTML = S.players.map((_, i) => `<button class="chip" type="button" aria-pressed="${G.marks[i]}" data-i="${i}"><i style="background:${COLORS[i]}"></i>${nameOf(i)}${G.picks && G.picks[i] >= 0 ? ` · ${pickLabel(G.picks[i])}` : ''}</button>`).join('');
       $('#chips').querySelectorAll('.chip').forEach((c) => { c.onclick = () => { const i = +c.dataset.i; G.marks[i] = !G.marks[i]; c.setAttribute('aria-pressed', String(G.marks[i])); sfx.tap(); }; });
     } else wr.hidden = true;
     const last = G.qi === G.rounds[G.ri].items.length - 1;
