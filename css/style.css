@@ -318,3 +318,16 @@ body.mode-all .ans{min-height:56px}
 .rc-first[hidden]{display:none}
 .rc-first b{color:var(--chalk);font-size:16px}
 .rc-jersey{width:28px;height:28px;font-size:16px}
+
+/* ───────── 2026-12-08 글자 다듬기 ─────────
+   - 한국어는 단어 단위로만 줄바꿈(한 글자만 다음 줄로 넘어가지 않게), 마지막 줄에 한 단어만 남지 않게
+   - 본문은 실제 앱에서 많이 쓰는 Pretendard(기본 Noto Sans KR 대신), 제목·버튼은 중계 느낌의 Black Han Sans 그대로
+   - 문제 글자가 타자 치듯 나올 때 줄이 흔들리지 않게 전체 자리를 먼저 잡고 보이게 함(.tt-rest) */
+:root{
+  --body:'Pretendard Variable','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;-webkit-font-smoothing:antialiased}
+p,li,.explain,.how-bubble,.board-host p,.how-steps span,.tagline{text-wrap:pretty}
+.h2,.rc-title,.rc-sub,.verdict,.final-name,.dlg-box b,.how-steps b,.btn-primary span{text-wrap:balance}
+#q-text{letter-spacing:-.01em;text-wrap:balance}
+.tt-rest{visibility:hidden}

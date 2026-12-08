@@ -243,24 +243,31 @@
     { title: '축구 상식', sub: '규칙 · 기술 · 재미 상식 4지선다', host: 'scout', time: 20, f: (q) => q.t === 'mc' && ['rule', 'skill', 'fun'].includes(q.c) },
     { title: '비디오 판독', sub: '장면을 보고 심판이 되어 보세요', host: 'scout', time: 20, scene: true },
     { title: '월드컵 & 선수', sub: '전설과 스타, 얼마나 알고 있나요?', host: 'dad', time: 20, f: (q) => ['wc', 'player'].includes(q.c) },
-    { title: '스피드 퀴즈', sub: '10초! 빨리 맞힐수록 보너스 점수', host: 'kid', time: 10, speed: true, f: () => true },
-    { title: '결승전', sub: '모든 점수 2배! 마지막 역전 찬스', host: 'dad', time: 25, double: true, hard: true, f: () => true },
+    { title: '스피드 퀴즈', sub: '10초! 빨리 맞힐수록 보너스 점수', host: 'kid', time: 10, speed: true, f: (q) => q.t === 'mc' },   // OX는 1라운드에 아껴 둠(중복 줄이기)
+    { title: '결승전', sub: '모든 점수 2배! 마지막 역전 찬스', host: 'dad', time: 25, double: true, hard: true, f: (q) => q.t === 'mc' },
   ];
   const LENS = { s: [3, 3, 3, 3, 0, 3], m: [5, 5, 4, 5, 5, 3], l: [7, 7, 6, 7, 7, 5] };
   const WEIGHT = { 1: { 1: 4, 2: 1 }, 2: { 1: 1.2, 2: 3, 3: 0.8 }, 3: { 1: 0.4, 2: 2, 3: 3 } };
 
+  // 나온 문제 기록: 휴대폰 저장소 + 이 화면 메모리 둘 다 (저장이 막힌 앱 안 브라우저에서도 연속 판 중복을 막음)
+  const SEEN_MEM = {};
+  function seenList(key) { const a = store.get(key, null), m = SEEN_MEM[key] || []; return Array.isArray(a) && a.length >= m.length ? a : m; }
+  function saveSeen(key, list) { SEEN_MEM[key] = list; store.set(key, list); }
+  /** 안 나온 문제부터 고른다. 모자라면 가장 오래전에 나온 문제부터 채운다(방금 판에 나온 문제는 맨 나중). (2026-12-08) */
   function sample(cands, n, weightOf, seenKey) {
-    const seen = new Set(store.get(seenKey, []));
-    let fresh = cands.filter((x) => !seen.has(x.id));
-    if (fresh.length < n) { const ids = new Set(cands.map((x) => x.id)); store.set(seenKey, [...seen].filter((id) => !ids.has(id))); fresh = cands.slice(); }
-    const pool = fresh.slice(), out = [];
+    const order = new Map(seenList(seenKey).map((id, i) => [id, i]));   // 숫자가 작을수록 오래전에 나온 문제
+    const pool = cands.filter((x) => !order.has(x.id)), out = [];
     while (out.length < n && pool.length) {
       const w = pool.map(weightOf), tot = w.reduce((a, b) => a + b, 0);
       let r = Math.random() * tot, i = 0;
       for (; i < pool.length - 1; i++) { r -= w[i]; if (r <= 0) break; }
       out.push(pool.splice(i, 1)[0]);
     }
-    return out;
+    if (out.length < n) {
+      const old = cands.filter((x) => order.has(x.id)).sort((a, b) => order.get(a.id) - order.get(b.id));
+      while (out.length < n && old.length) out.push(old.splice(Math.floor(Math.random() * Math.min(old.length, Math.max(2, Math.ceil(old.length / 3)))), 1)[0]);
+    }
+    return shuffle(out);
   }
   function buildItems(def, n, used) {
     if (!n) return [];
@@ -279,7 +286,7 @@
   function sceneItem(s) { return { id: s.id, kind: 'scene', scene: s, text: s.title, opts: shuffle(s.o.map((t, i) => ({ t, ok: i === 0 }))), ex: s.x }; }
   function markSeen(item) {
     const key = item.kind === 'scene' ? 'htq_seen_v' : 'htq_seen';
-    const seen = store.get(key, []); if (!seen.includes(item.id)) { seen.push(item.id); store.set(key, seen); }
+    const list = seenList(key).filter((id) => id !== item.id); list.push(item.id); saveSeen(key, list.slice(-400));
   }
 
   // ---------------------------------------------------------------- 경기 진행
@@ -381,11 +388,12 @@
     startTimer(r.def.time);
   }
   let typeTimer = 0;
-  function typeText(t) {
+  function typeText(t) {   // 전체 글자 자리를 먼저 잡고(보이지 않게) 앞에서부터 보여 줌 → 타자 중에 단어가 다음 줄로 튀지 않음
     clearInterval(typeTimer);
-    const el = $('#q-text'); let i = 0; el.textContent = '';
-    typeTimer = setInterval(() => { i += 2; el.textContent = t.slice(0, i); if (i >= t.length) clearInterval(typeTimer); }, 28);
-    el.onclick = () => { clearInterval(typeTimer); el.textContent = t; };
+    const el = $('#q-text'), on = document.createElement('span'), off = document.createElement('span'); let i = 0;
+    off.className = 'tt-rest'; off.textContent = t; el.replaceChildren(on, off);
+    typeTimer = setInterval(() => { i += 2; on.textContent = t.slice(0, i); off.textContent = t.slice(i); if (i >= t.length) clearInterval(typeTimer); }, 28);
+    el.onclick = () => { clearInterval(typeTimer); on.textContent = t; off.textContent = ''; };
   }
   const OX_SVG = {
     O: '<svg class="ox-mark" viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" fill="none" stroke="currentColor" stroke-width="9"/></svg>',
